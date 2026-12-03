@@ -22,3 +22,4 @@
 * **Creation**: Compartilhamento de compromissos entre tenants por @username, com convite, botões Aceitar/Recusar e cópia do compromisso para a agenda do destinatário.
 * **Creation**: Perfis do Telegram (`telegram_username` e `telegram_first_name`) passam a ser registrados em `tenant_preferences`.
 * **Update**: Migração `0008_appointment_sharing.sql` adicionada ao schema e ao runner.
+* **Update**: Instruções ganharam escopo e limites explícitos; acesso à web foi removido e projetos de código passaram a ser somente leitura.
