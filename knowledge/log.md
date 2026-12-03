@@ -16,3 +16,9 @@
 * **Update**: Agenda e preferências passaram a usar Turso como fonte oficial; compromissos legados foram importados para `appointments`.
 * **Update**: Adicionado o procedimento operacional para descobrir `TELEGRAM_ALLOWED_USER_ID` com `deleteWebhook`, `getUpdates` e restauração do webhook.
 * **Update**: Documentadas as causas de bot sem resposta: token inválido, allowlist incorreta, webhook ausente e Deployment Protection bloqueando o Telegram.
+
+## 2026-12-03
+
+* **Creation**: Compartilhamento de compromissos entre tenants por @username, com convite, botões Aceitar/Recusar e cópia do compromisso para a agenda do destinatário.
+* **Creation**: Perfis do Telegram (`telegram_username` e `telegram_first_name`) passam a ser registrados em `tenant_preferences`.
+* **Update**: Migração `0008_appointment_sharing.sql` adicionada ao schema e ao runner.

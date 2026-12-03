@@ -14,11 +14,17 @@ CREATE TABLE IF NOT EXISTS _migrations (
 );
 
 CREATE TABLE IF NOT EXISTS tenant_preferences (
-  tenant_id  TEXT PRIMARY KEY,
-  user_name  TEXT,
-  created_at TEXT NOT NULL,
-  updated_at TEXT NOT NULL
+  tenant_id           TEXT PRIMARY KEY,
+  user_name           TEXT,
+  telegram_username   TEXT,
+  telegram_first_name TEXT,
+  created_at          TEXT NOT NULL,
+  updated_at          TEXT NOT NULL
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_tenant_preferences_username
+  ON tenant_preferences (lower(telegram_username))
+  WHERE telegram_username IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS projects (
   id          TEXT PRIMARY KEY,
@@ -150,6 +156,36 @@ CREATE INDEX IF NOT EXISTS idx_appointment_reminders_pending
   ON appointment_reminders (remind_at)
   WHERE sent_at IS NULL;
 
+CREATE TABLE IF NOT EXISTS appointment_shares (
+  id                     TEXT PRIMARY KEY,
+  appointment_id         TEXT NOT NULL,
+  from_tenant_id         TEXT NOT NULL,
+  to_tenant_id           TEXT NOT NULL,
+  from_name              TEXT NOT NULL,
+  to_name                TEXT NOT NULL,
+  title                  TEXT NOT NULL,
+  start_at               TEXT NOT NULL,
+  end_at                 TEXT NOT NULL,
+  location               TEXT,
+  notes                  TEXT,
+  status                 TEXT NOT NULL DEFAULT 'pending'
+                         CHECK (status IN ('pending', 'accepted', 'declined', 'cancelled')),
+  created_appointment_id TEXT,
+  created_at             TEXT NOT NULL,
+  responded_at           TEXT,
+  updated_at             TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_appointment_shares_to
+  ON appointment_shares (to_tenant_id, status, created_at);
+
+CREATE INDEX IF NOT EXISTS idx_appointment_shares_from
+  ON appointment_shares (from_tenant_id, created_at);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_appointment_shares_pending
+  ON appointment_shares (appointment_id, to_tenant_id)
+  WHERE status = 'pending';
+
 INSERT OR IGNORE INTO _migrations (id, applied_at)
 VALUES ('0001_init.sql', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'));
 
@@ -170,3 +206,6 @@ VALUES ('0006_tenant_preferences.sql', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'));
 
 INSERT OR IGNORE INTO _migrations (id, applied_at)
 VALUES ('0007_all_appointment_reminders.sql', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'));
+
+INSERT OR IGNORE INTO _migrations (id, applied_at)
+VALUES ('0008_appointment_sharing.sql', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'));

@@ -141,6 +141,8 @@ O banco contém:
 - `entry_links`: relações entre entradas.
 - `appointments`: compromissos com início, fim e status.
 - `appointment_reminders`: avisos automáticos de 24 horas e 15 minutos antes.
+- `appointment_shares`: convites de compartilhamento de compromissos entre tenants.
+- `tenant_preferences`: nome de tratamento e @username do Telegram por tenant.
 
 Instantes são armazenados em UTC. A conversão para `America/Sao_Paulo` ocorre apenas na borda da aplicação.
 
@@ -182,7 +184,19 @@ Depois, registre no Telegram:
 https://<projeto>.vercel.app/telegram/inbound
 ```
 
-enviando o mesmo `secret_token` configurado no ambiente.
+enviando o mesmo `secret_token` configurado no ambiente. Inclua `callback_query` em `allowed_updates` para os botões de aceite e recusa funcionarem.
+
+### Compartilhamento de compromissos
+
+O usuário pode compartilhar um compromisso da própria agenda com outra pessoa da LumIA:
+
+```text
+Compartilhe o compromisso "Dentista" com @fulano.
+```
+
+A LumIA localiza o compromisso, encontra o tenant pelo @username e envia um convite com os dados do compromisso e os botões **Aceitar** e **Recusar**. Ao aceitar, o compromisso é copiado para a agenda do destinatário com os lembretes automáticos de 24 horas e 15 minutos; o remetente recebe um aviso com a resposta.
+
+Só é possível encontrar pessoas que já iniciaram uma conversa privada com a LumIA e têm @username público no Telegram. O histórico de convites fica em `appointment_shares` e nunca expõe outros dados do tenant remetente.
 
 ### Descobrir o ID autorizado
 
@@ -204,8 +218,8 @@ Depois restaure o webhook. O passo completo está em `knowledge/integrations/tel
 
 `agent/schedules/due-reminders.ts` executa a cada 15 minutos. Ele:
 
-1. Busca lembretes vencidos e ainda não enviados.
-2. Envia a mensagem ao primeiro usuário autorizado.
+1. Busca lembretes vencidos e ainda não enviados de cada tenant.
+2. Envia a mensagem ao tenant correspondente.
 3. Marca o lembrete como enviado.
 4. Continua processando os demais mesmo se um envio falhar.
 

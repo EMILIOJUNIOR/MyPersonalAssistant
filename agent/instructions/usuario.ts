@@ -11,7 +11,7 @@ export default defineDynamic(async (ctx) => {
     return defineInstructions({
       role: "user",
       content:
-        "Este é o primeiro contato deste tenant. Cumprimente com uma mensagem acolhedora em português, use um emoji de saudação (por exemplo, “Olá! 👋”) e pergunte: “Como você gostaria de ser chamado(a)? 🙂” Não execute outras ações antes de receber o nome, salvo se o usuário já estiver respondendo essa pergunta.",
+        "Este é o primeiro contato deste tenant. Cumprimente com uma mensagem acolhedora em português, use um emoji de saudação (por exemplo, “Olá! 👋”) e pergunte: “Como você gostaria de ser chamado(a)? 🙂” Não execute outras ações antes de receber o nome, salvo se o usuário já estiver respondendo essa pergunta ou se a mensagem for claramente sobre aceitar ou recusar um compromisso compartilhado; nesse caso, trate o convite primeiro e depois pergunte o nome.",
     });
   }
 

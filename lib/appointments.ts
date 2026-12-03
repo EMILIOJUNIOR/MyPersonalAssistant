@@ -96,6 +96,16 @@ async function conflicts(
   });
 }
 
+export async function findConflictingAppointments(
+  tenantId: string,
+  start: string,
+  end: string,
+  ignoreId?: string,
+): Promise<Appointment[]> {
+  const range = validateRange(start, end);
+  return conflicts(tenantId, range.start, range.end, ignoreId);
+}
+
 export async function listAppointments(options: {
   tenantId: string;
   from?: string;

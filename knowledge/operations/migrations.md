@@ -10,7 +10,7 @@ generated: { by: opencode/gpt-6-luna, at: 2026-11-19T12:19:15Z }
 
 # Como funciona
 
-`0005_multitenancy.sql` adiciona `tenant_id` às tabelas de domínio. `0006_tenant_preferences.sql` cria o nome de tratamento por tenant. `0007_all_appointment_reminders.sql` cria os lembretes dos compromissos existentes.
+`0005_multitenancy.sql` adiciona `tenant_id` às tabelas de domínio. `0006_tenant_preferences.sql` cria o nome de tratamento por tenant. `0007_all_appointment_reminders.sql` cria os lembretes dos compromissos existentes. `0008_appointment_sharing.sql` adiciona o @username do Telegram e os convites de compartilhamento.
 
 - `db/migrations/*.sql` são aplicadas em ordem lexicográfica.
 - `scripts/migrate.ts` cria `_migrations`, roda cada arquivo uma vez em transação e registra o nome.
@@ -24,7 +24,7 @@ Para criar diretamente um banco Turso vazio:
 turso db shell <nome-do-banco> < db/turso-schema.sql
 ```
 
-O arquivo `db/turso-schema.sql` é idempotente, cria o schema final e registra `0001_init.sql`, `0002_knowledge.sql`, `0003_appointments.sql` e `0004_appointment_reminders.sql` em `_migrations`. Depois disso, `npm run db:migrate` reconhece essas migrações como aplicadas.
+O arquivo `db/turso-schema.sql` é idempotente, cria o schema final e registra todas as migrações em `_migrations`. Depois disso, `npm run db:migrate` reconhece essas migrações como aplicadas.
 
 Para importar a agenda JSON legada sem duplicar registros:
 
@@ -77,6 +77,10 @@ node --env-file=.env.local --import tsx scripts/migrate.ts
 | `projects` | [Projetos](/domain/projects.md) |
 | `entries` | [Entradas](/domain/entries.md) |
 | `entry_links` | [Entradas](/domain/entries.md) |
+| `tenant_preferences` | Nome de tratamento e @username por tenant |
+| `appointments` | Compromissos por tenant |
+| `appointment_reminders` | Lembretes de 24 horas e 15 minutos |
+| `appointment_shares` | Convites de compartilhamento entre tenants |
 | `_migrations` | Controle interno |
 
 # Relações
