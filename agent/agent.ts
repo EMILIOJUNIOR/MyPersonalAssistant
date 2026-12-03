@@ -19,7 +19,7 @@ export default defineAgent({
 
     return {
       model: opencode.chat("gpt-6-luna"),
-      reasoning: "high",
+      reasoning: "Medium",
       modelContextWindowTokens: 1_050_000,
     };
   }),
