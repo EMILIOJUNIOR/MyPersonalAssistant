@@ -23,3 +23,4 @@
 * **Creation**: Perfis do Telegram (`telegram_username` e `telegram_first_name`) passam a ser registrados em `tenant_preferences`.
 * **Update**: Migração `0008_appointment_sharing.sql` adicionada ao schema e ao runner.
 * **Update**: Instruções ganharam escopo e limites explícitos; acesso à web foi removido e projetos de código passaram a ser somente leitura.
+* **Update**: Compartilhamento passou a localizar o destinatário pelo nome de tratamento (`user_name`), com @username público como alternativa e desambiguação.

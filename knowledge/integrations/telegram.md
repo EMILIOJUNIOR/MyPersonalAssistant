@@ -45,10 +45,11 @@ generated: { by: opencode/gpt-6-luna, at: 2026-11-19T12:19:15Z }
 # Compartilhamento de compromissos
 
 - Ao receber uma mensagem privada, o canal salva `telegram_username` e `telegram_first_name` em `tenant_preferences`.
-- `share_appointment` localiza o destinatário por @username, cria um registro pendente em `appointment_shares` e envia um convite com botões inline `Aceitar` e `Recusar`.
+- `share_appointment` localiza o destinatário pelo nome de tratamento (`user_name`), sem diferenciar maiúsculas ou acentos; se não encontrar, usa o @username público. Cria um registro pendente em `appointment_shares` e envia um convite com botões inline `Aceitar` e `Recusar`.
+- O convite é a notificação do destinatário. Ao aceitar ou recusar, o remetente recebe uma mensagem com a resposta.
 - Os callbacks `appt_share:accept:<id>` e `appt_share:decline:<id>` são tratados em `onCallbackQuery`, sem iniciar um turno do modelo.
 - Ao aceitar, o compromisso é copiado para a agenda do destinatário, com lembretes de 24 horas e 15 minutos, e o remetente é avisado.
-- O destinatário precisa já ter conversado com o bot e ter @username público; o Bot API não resolve username de quem nunca iniciou conversa.
+- O destinatário precisa já ter conversado com o bot e ter um nome de tratamento salvo; o @username público é opcional e serve de alternativa. Nomes repetidos são desambiguados pelo @username público.
 - O convite carrega apenas o compromisso escolhido; nenhum outro dado do tenant remetente é exposto.
 
 # Identidade multi-tenant

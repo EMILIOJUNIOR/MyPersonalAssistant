@@ -19,9 +19,38 @@ export function normalizeUsername(value: string): string {
   return value.trim().replace(/^@+/, "").toLowerCase();
 }
 
+/**
+ * Normaliza o nome de tratamento para busca: remove @, espaços duplicados,
+ * diferenças de maiúsculas/minúsculas e acentos.
+ */
+export function normalizePersonName(value: string): string {
+  return value
+    .trim()
+    .replace(/^@+/, "")
+    .replace(/\s+/g, " ")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
 function optionalText(value: string | null | undefined): string | null {
   const result = value?.replace(/\s+/g, " ").trim();
   return result ? result : null;
+}
+
+function rowToTenantProfile(row: Record<string, unknown>): TenantProfile {
+  return {
+    tenantId: String(row.tenant_id),
+    userName: row.user_name === null || row.user_name === undefined ? null : String(row.user_name),
+    firstName:
+      row.telegram_first_name === null || row.telegram_first_name === undefined
+        ? null
+        : String(row.telegram_first_name),
+    username:
+      row.telegram_username === null || row.telegram_username === undefined
+        ? null
+        : String(row.telegram_username),
+  };
 }
 
 export async function getUserName(tenantId: string): Promise<string | null> {
@@ -81,18 +110,7 @@ export async function getTenantProfile(tenantId: string): Promise<TenantProfile 
   const row = result.rows[0];
   if (!row) return null;
 
-  return {
-    tenantId: String(row.tenant_id),
-    userName: row.user_name === null || row.user_name === undefined ? null : String(row.user_name),
-    firstName:
-      row.telegram_first_name === null || row.telegram_first_name === undefined
-        ? null
-        : String(row.telegram_first_name),
-    username:
-      row.telegram_username === null || row.telegram_username === undefined
-        ? null
-        : String(row.telegram_username),
-  };
+  return rowToTenantProfile(row as Record<string, unknown>);
 }
 
 export async function findTenantByUsername(username: string): Promise<TenantProfile | null> {
@@ -107,20 +125,29 @@ export async function findTenantByUsername(username: string): Promise<TenantProf
     args: [normalized],
   });
   const row = result.rows[0];
-  if (!row) return null;
+  return row ? rowToTenantProfile(row as Record<string, unknown>) : null;
+}
 
-  return {
-    tenantId: String(row.tenant_id),
-    userName: row.user_name === null || row.user_name === undefined ? null : String(row.user_name),
-    firstName:
-      row.telegram_first_name === null || row.telegram_first_name === undefined
-        ? null
-        : String(row.telegram_first_name),
-    username:
-      row.telegram_username === null || row.telegram_username === undefined
-        ? null
-        : String(row.telegram_username),
-  };
+/**
+ * Busca tenants pelo nome de tratamento (`user_name`), sem diferenciar
+ * maiúsculas nem acentos. Pode retornar mais de um resultado.
+ */
+export async function findTenantsByUserName(name: string): Promise<TenantProfile[]> {
+  const normalized = normalizePersonName(name);
+  if (!normalized) return [];
+
+  const result = await getDb().execute({
+    sql: `SELECT tenant_id, user_name, telegram_first_name, telegram_username
+          FROM tenant_preferences
+          WHERE user_name IS NOT NULL`,
+  });
+
+  return result.rows
+    .map((row) => rowToTenantProfile(row as Record<string, unknown>))
+    .filter(
+      (profile) =>
+        profile.userName !== null && normalizePersonName(profile.userName) === normalized,
+    );
 }
 
 export function tenantDisplayName(profile: TenantProfile | null): string {

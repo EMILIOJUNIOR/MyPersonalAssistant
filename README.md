@@ -194,9 +194,9 @@ O usuário pode compartilhar um compromisso da própria agenda com outra pessoa 
 Compartilhe o compromisso "Dentista" com @fulano.
 ```
 
-A LumIA localiza o compromisso, encontra o tenant pelo @username e envia um convite com os dados do compromisso e os botões **Aceitar** e **Recusar**. Ao aceitar, o compromisso é copiado para a agenda do destinatário com os lembretes automáticos de 24 horas e 15 minutos; o remetente recebe um aviso com a resposta.
+A LumIA localiza o compromisso e encontra o tenant pelo nome de tratamento (`user_name`) ou, se necessário, pelo @username público do Telegram. Em seguida, envia um convite com os dados do compromisso e os botões **Aceitar** e **Recusar**. Ao aceitar, o compromisso é copiado para a agenda do destinatário com os lembretes automáticos de 24 horas e 15 minutos; o remetente recebe uma notificação com a resposta.
 
-Só é possível encontrar pessoas que já iniciaram uma conversa privada com a LumIA e têm @username público no Telegram. O histórico de convites fica em `appointment_shares` e nunca expõe outros dados do tenant remetente.
+Só é possível encontrar pessoas que já iniciaram uma conversa privada com a LumIA e têm um nome de tratamento salvo. O @username público é usado como alternativa e para desambiguar nomes repetidos. O histórico de convites fica em `appointment_shares` e nunca expõe outros dados do tenant remetente.
 
 ### Descobrir o ID autorizado
 

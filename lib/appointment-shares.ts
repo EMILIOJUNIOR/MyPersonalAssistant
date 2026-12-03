@@ -10,9 +10,11 @@ import {
 import { getDb } from "./db";
 import {
   findTenantByUsername,
+  findTenantsByUserName,
   getTenantProfile,
   normalizeUsername,
   tenantDisplayName,
+  type TenantProfile,
 } from "./preferences";
 import { nowIso } from "./time";
 
@@ -40,7 +42,7 @@ export interface AppointmentShare {
 export interface ShareAppointmentInput {
   fromTenantId: string;
   appointmentId: string;
-  recipientUsername: string;
+  recipient: string;
 }
 
 export interface AcceptedAppointmentShare {
@@ -106,6 +108,46 @@ async function getShareForTenant(
   return row ? rowToAppointmentShare(row as Record<string, unknown>) : null;
 }
 
+async function resolveShareRecipient(identifier: string): Promise<TenantProfile> {
+  const cleaned = identifier.trim().replace(/^@+/, "").trim();
+  if (!cleaned) {
+    throw new Error("Informe o nome ou @username da pessoa que vai receber o compromisso.");
+  }
+
+  const byName = await findTenantsByUserName(cleaned);
+
+  if (byName.length === 1) return byName[0];
+
+  if (byName.length > 1) {
+    const exactUsername = byName.find(
+      (profile) =>
+        profile.username !== null &&
+        normalizeUsername(profile.username) === normalizeUsername(cleaned),
+    );
+    if (exactUsername) return exactUsername;
+
+    const publicUsernames = byName
+      .map((profile) => profile.username)
+      .filter((username): username is string => Boolean(username));
+
+    const hint =
+      publicUsernames.length > 0
+        ? ` Use o @username público para escolher: ${publicUsernames
+            .map((username) => `@${username}`)
+            .join(", ")}.`
+        : " Peça para a pessoa definir um @username público no Telegram e use @username.";
+
+    throw new Error(`Encontrei mais de uma pessoa chamada "${cleaned}".${hint}`);
+  }
+
+  const byUsername = await findTenantByUsername(cleaned);
+  if (byUsername) return byUsername;
+
+  throw new Error(
+    `Não encontrei "${cleaned}" entre os usuários da LumIA. A pessoa precisa já ter conversado comigo e ter um nome de tratamento salvo; se ela tiver um @username público, você também pode usar @username.`,
+  );
+}
+
 export async function shareAppointment(
   input: ShareAppointmentInput,
 ): Promise<AppointmentShare> {
@@ -120,17 +162,7 @@ export async function shareAppointment(
     throw new Error("Esse compromisso já terminou e não pode ser compartilhado.");
   }
 
-  const username = normalizeUsername(input.recipientUsername);
-  if (!username) {
-    throw new Error("Informe o @username da pessoa que vai receber o compromisso.");
-  }
-
-  const recipient = await findTenantByUsername(username);
-  if (!recipient) {
-    throw new Error(
-      `Não encontrei @${username} entre os usuários da LumIA. A pessoa precisa iniciar uma conversa comigo pelo menos uma vez e ter um @username público no Telegram.`,
-    );
-  }
+  const recipient = await resolveShareRecipient(input.recipient);
   if (recipient.tenantId === input.fromTenantId) {
     throw new Error("Você não pode compartilhar um compromisso com você mesmo.");
   }

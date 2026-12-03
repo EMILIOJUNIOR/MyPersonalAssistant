@@ -8,25 +8,25 @@ import { tenantId } from "../lib/tenant";
 
 export default defineTool({
   description:
-    "Compartilha um compromisso da agenda do usuário com outra pessoa cadastrada na LumIA. Use somente quando o usuário pedir explicitamente. Primeiro encontre o compromisso com list_appointments e passe o id. O destinatário precisa ter iniciado uma conversa com a LumIA e ter @username público. O convite chega com botões Aceitar e Recusar.",
+    "Compartilha um compromisso da agenda do usuário com outra pessoa cadastrada na LumIA. Use somente quando o usuário pedir explicitamente. Primeiro encontre o compromisso com list_appointments e passe o id. O destinatário é localizado pelo nome de tratamento salvo (user_name); se não houver, pelo @username público do Telegram. A pessoa precisa já ter conversado com a LumIA. O convite chega com botões Aceitar e Recusar.",
   inputSchema: z.object({
     appointment_id: z.string().min(1).describe("ID do compromisso retornado por list_appointments."),
-    recipient_username: z
+    recipient: z
       .string()
       .min(1)
-      .describe("Username do destinatário, com ou sem @. Ex.: @fulano."),
+      .describe("Nome de tratamento da pessoa, com ou sem @, ou o @username público. Ex.: @MilhoJr."),
   }),
   outputSchema: z.object({ share: appointmentShareSchema }),
   label: {
-    start: ({ recipient_username }) => `Compartilhando com ${recipient_username}`,
+    start: ({ recipient }) => `Compartilhando com ${recipient}`,
     complete: (_input, output) => `Convite enviado para ${output.share.toName}`,
   },
-  async execute({ appointment_id, recipient_username }, ctx) {
+  async execute({ appointment_id, recipient }, ctx) {
     const ownerTenantId = tenantId(ctx);
     const share = await shareAppointment({
       fromTenantId: ownerTenantId,
       appointmentId: appointment_id,
-      recipientUsername: recipient_username,
+      recipient,
     });
 
     try {
